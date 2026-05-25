@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import Character from './Character'
 import Fireworks from './Fireworks'
+import AnswerReviewModal from '../shared/AnswerReviewModal'
 
 export default function GameResult({ stage, result, onRetry, onContinue, character }) {
-  const { won, score, total, totalTime, timeUsed } = result
+  const { won, score, total, totalTime, timeUsed, questions, answers } = result
   const passed = won
+  const [showReview, setShowReview] = useState(false)
 
   return (
     <div className="h-full grid grid-rows-[1fr_auto] relative" style={{ background: 'linear-gradient(160deg, #1e1b4b 0%, #312e81 40%, #4338ca 100%)' }}>
@@ -26,8 +29,15 @@ export default function GameResult({ stage, result, onRetry, onContinue, charact
         <div className="bg-white/10 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-xs sm:max-w-sm border border-white/20 text-white">
           <div className="flex justify-between items-center mb-2 sm:mb-4">
             <span className="text-indigo-200 text-sm sm:text-lg">Aciertos</span>
-            <span className={`text-fluid-2xl sm:text-3xl font-bold ${passed ? 'text-green-400' : 'text-red-400'}`}>
-              {score}/{total}
+            <span className="flex items-center gap-2">
+              {questions && answers && (
+                <button onClick={() => setShowReview(true)} className="text-white/70 hover:text-white transition-colors bg-white/10 hover:bg-white/20 rounded-lg p-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </button>
+              )}
+              <span className={`text-fluid-2xl sm:text-3xl font-bold ${passed ? 'text-green-400' : 'text-red-400'}`}>
+                {score}/{total}
+              </span>
             </span>
           </div>
           <div className="w-full bg-white/20 h-px sm:h-0.5 rounded-full mb-2 sm:mb-4" />
@@ -70,6 +80,9 @@ export default function GameResult({ stage, result, onRetry, onContinue, charact
           Volver al mapa
         </button>
       </div>
+      {showReview && questions && answers && (
+        <AnswerReviewModal questions={questions} answers={answers} onClose={() => setShowReview(false)} />
+      )}
     </div>
   )
 }

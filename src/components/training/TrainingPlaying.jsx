@@ -3,8 +3,8 @@ import Numpad from '../shared/Numpad'
 import OptionButtons from '../shared/OptionButtons'
 import ProgressBar from '../shared/ProgressBar'
 
-export default function TrainingPlaying({ state, config, handleAnswer, onFinish, onBack }) {
-  const { phase, questions, currentIndex, score, totalTime, timeLeft, feedbackType, feedbackAnswer } = state
+export default function TrainingPlaying({ state, config, handleAnswer, setPendingInput, onFinish, onBack }) {
+  const { phase, questions, currentIndex, score, totalTime, timeLeft, feedbackType, feedbackAnswer, answers } = state
   const [currentInput, setCurrentInput] = useState('')
   const finishedCalled = useRef(false)
   const feedbackTimer = useRef(null)
@@ -15,7 +15,7 @@ export default function TrainingPlaying({ state, config, handleAnswer, onFinish,
     if (phase === 'finished' && !finishedCalled.current) {
       finishedCalled.current = true
       const t = config.timeMode === 'stopwatch' ? totalTime : config.countdownSecs
-      onFinish(score, t)
+      onFinish(score, t, questions, answers)
     }
     if (phase !== 'finished') {
       finishedCalled.current = false
@@ -23,14 +23,22 @@ export default function TrainingPlaying({ state, config, handleAnswer, onFinish,
   }, [phase])
 
   useEffect(() => {
+    setPendingInput(currentInput)
+  }, [currentInput])
+
+  useEffect(() => {
     setCurrentInput('')
+    setPendingInput('')
   }, [currentIndex])
 
   const inputHandler = (val) => {
     if (val === 'del') {
       setCurrentInput(prev => prev.slice(0, -1))
     } else if (val === 'ok') {
-      if (currentInput !== '') handleAnswer(parseInt(currentInput, 10))
+      if (currentInput !== '') {
+        setPendingInput('')
+        handleAnswer(parseInt(currentInput, 10))
+      }
     } else {
       if (currentInput.length < 3) setCurrentInput(prev => prev + val)
     }
@@ -86,7 +94,7 @@ export default function TrainingPlaying({ state, config, handleAnswer, onFinish,
           </>
         )}
 
-        {config.timeMode === 'countdown' && <ProgressBar current={timeLeft} max={config.countdownSecs} />}
+        {config.timeMode === 'countdown' && <ProgressBar key={currentIndex} current={timeLeft} max={config.countdownSecs} />}
 
         {config.gameMode === 'input' && (
           <div className="mt-1 sm:mt-4 bg-white border-2 sm:border-4 border-indigo-200 rounded-xl sm:rounded-2xl w-28 sm:w-48 h-12 sm:h-20 flex items-center justify-center text-[clamp(18px,6vw,30px)] sm:text-[48px] font-bold text-indigo-900 shadow-inner relative">

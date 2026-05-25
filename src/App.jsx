@@ -26,7 +26,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-[100dvh] w-full max-w-md mx-auto relative overflow-hidden shadow-2xl bg-slate-50">
+    <div className="h-[100dvh] w-full max-w-sm sm:max-w-lg md:max-w-2xl lg:max-w-4xl mx-auto relative overflow-hidden shadow-2xl bg-slate-50">
       {screen === 'landing' && (
         <Landing
           username={username}

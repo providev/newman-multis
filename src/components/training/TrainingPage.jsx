@@ -26,7 +26,7 @@ export default function TrainingPage({ onBack }) {
     selectedTables: config.selectedTables,
   }
 
-  const { state, startGame, handleAnswer } = useGame(gameConfig)
+  const { state, startGame, handleAnswer, stopGame, setPendingInput } = useGame(gameConfig)
 
   const [screen, setScreen] = useState('setup')
 
@@ -65,6 +65,9 @@ export default function TrainingPage({ onBack }) {
     setScreen('result')
   }
 
+  const questions = state.questions
+  const answers = state.answers
+
   return (
     <div className="h-full bg-slate-50 flex flex-col">
       {screen === 'setup' && (
@@ -75,8 +78,9 @@ export default function TrainingPage({ onBack }) {
           state={state}
           config={config}
           handleAnswer={handleAnswer}
+          setPendingInput={setPendingInput}
           onFinish={handleFinish}
-          onBack={() => setScreen('setup')}
+          onBack={() => { stopGame(); setScreen('setup') }}
         />
       )}
       {screen === 'result' && (
@@ -84,9 +88,10 @@ export default function TrainingPage({ onBack }) {
           config={config}
           score={state.score}
           totalTime={state.totalTime}
+          questions={questions}
+          answers={answers}
           onMenu={() => { setScreen('setup') }}
           onRanking={() => setScreen('ranking')}
-          onBack={onBack}
         />
       )}
       {screen === 'ranking' && (

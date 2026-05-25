@@ -1,4 +1,8 @@
-export default function TrainingResult({ config, score, totalTime, onMenu, onRanking, onBack }) {
+import { useState } from 'react'
+import AnswerReviewModal from '../shared/AnswerReviewModal'
+
+export default function TrainingResult({ config, score, totalTime, questions, answers, onMenu, onRanking }) {
+  const [showReview, setShowReview] = useState(false)
   let msg = '¡Sigue practicando!'
   if (score === config.numQuestions) msg = '¡Perfecto! Eres un genio.'
   else if ((score / config.numQuestions) >= 0.7) msg = '¡Muy buen trabajo!'
@@ -22,7 +26,14 @@ export default function TrainingResult({ config, score, totalTime, onMenu, onRan
         <div className="bg-white/10 backdrop-blur-md rounded-2xl sm:rounded-3xl p-4 sm:p-6 w-full max-w-xs sm:max-w-sm border border-white/20">
           <div className="flex justify-between items-center mb-2 sm:mb-4">
             <span className="text-indigo-200 text-sm sm:text-lg">Aciertos</span>
-            <span className="text-fluid-2xl sm:text-3xl font-bold text-green-400">{score}/{config.numQuestions}</span>
+            <span className="flex items-center gap-2">
+              {questions && answers && (
+                <button onClick={() => setShowReview(true)} className="text-white/70 hover:text-white transition-colors bg-white/10 hover:bg-white/20 rounded-lg p-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </button>
+              )}
+              <span className="text-fluid-2xl sm:text-3xl font-bold text-green-400">{score}/{config.numQuestions}</span>
+            </span>
           </div>
           <div className="w-full bg-white/20 h-px sm:h-0.5 rounded-full mb-2 sm:mb-4" />
           <div className="flex justify-between items-center">
@@ -43,11 +54,10 @@ export default function TrainingResult({ config, score, totalTime, onMenu, onRan
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
           VER RANKING
         </button>
-        <button onClick={onBack}
-          className="w-full bg-transparent text-indigo-300 text-xs sm:text-sm font-bold py-1.5 sm:py-2 rounded-xl flex justify-center items-center gap-2 transition-transform active:scale-95 underline">
-          ← Volver al inicio
-        </button>
       </div>
+      {showReview && questions && answers && (
+        <AnswerReviewModal questions={questions} answers={answers} onClose={() => setShowReview(false)} />
+      )}
     </div>
   )
 }

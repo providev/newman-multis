@@ -28,7 +28,7 @@ export default function GamePage({ onBack, character }) {
     selectedTables,
   } : { gameMode: 'test', numQuestions: 10, countdownSecs: null, timeLimit: null, selectedTables: [] }
 
-  const { state: gameState, startGame, handleAnswer } = useGame(gameConfig)
+  const { state: gameState, startGame, handleAnswer, stopGame, setPendingInput } = useGame(gameConfig)
 
   const handleSelectStage = (stageId) => {
     setActiveStageId(stageId)
@@ -69,6 +69,7 @@ export default function GamePage({ onBack, character }) {
   }
 
   const handleContinue = () => {
+    stopGame()
     setLastResult(null)
     setActiveStageId(null)
     setConsecutiveWins(0)
@@ -107,6 +108,7 @@ export default function GamePage({ onBack, character }) {
           stageId={activeStageId}
           gameState={gameState}
           handleAnswer={handleAnswer}
+          setPendingInput={setPendingInput}
           onFinish={handleFinish}
           onBack={handleContinue}
         />

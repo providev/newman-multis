@@ -4,9 +4,9 @@ import Numpad from '../shared/Numpad'
 import OptionButtons from '../shared/OptionButtons'
 import ProgressBar from '../shared/ProgressBar'
 
-export default function GamePlaying({ stageId, gameState, handleAnswer, onFinish, onBack }) {
+export default function GamePlaying({ stageId, gameState, handleAnswer, setPendingInput, onFinish, onBack }) {
   const stage = getStageById(stageId)
-  const { phase, questions, currentIndex, score, totalTime, timeLeft, feedbackType, feedbackAnswer } = gameState
+  const { phase, questions, currentIndex, score, totalTime, timeLeft, feedbackType, feedbackAnswer, answers } = gameState
   const [currentInput, setCurrentInput] = useState('')
   const finishedCalled = useRef(false)
 
@@ -20,7 +20,7 @@ export default function GamePlaying({ stageId, gameState, handleAnswer, onFinish
       const timeUsed = stage.timeConstraint?.type === 'perQuestion'
         ? (stage.timeConstraint?.seconds ?? 0)
         : totalTime
-      onFinish({ score, total: stage.numQuestions, won: won && withinTime, totalTime, timeUsed })
+      onFinish({ score, total: stage.numQuestions, won: won && withinTime, totalTime, timeUsed, questions, answers })
     }
     if (phase !== 'finished') {
       finishedCalled.current = false
@@ -28,14 +28,22 @@ export default function GamePlaying({ stageId, gameState, handleAnswer, onFinish
   }, [phase])
 
   useEffect(() => {
+    setPendingInput(currentInput)
+  }, [currentInput])
+
+  useEffect(() => {
     setCurrentInput('')
+    setPendingInput('')
   }, [currentIndex])
 
   const inputHandler = (val) => {
     if (val === 'del') {
       setCurrentInput(prev => prev.slice(0, -1))
     } else if (val === 'ok') {
-      if (currentInput !== '') handleAnswer(parseInt(currentInput, 10))
+      if (currentInput !== '') {
+        setPendingInput('')
+        handleAnswer(parseInt(currentInput, 10))
+      }
     } else {
       if (currentInput.length < 3) setCurrentInput(prev => prev + val)
     }
@@ -90,7 +98,7 @@ export default function GamePlaying({ stageId, gameState, handleAnswer, onFinish
           </>
         )}
 
-        {hasPerQuestionTimer && <ProgressBar current={timeLeft} max={stage.timeConstraint.seconds} />}
+        {hasPerQuestionTimer && <ProgressBar key={currentIndex} current={timeLeft} max={stage.timeConstraint.seconds} />}
 
         {stage.gameMode === 'input' && (
           <div className="mt-1 sm:mt-4 bg-white border-2 sm:border-4 border-indigo-200 rounded-xl sm:rounded-2xl w-28 sm:w-48 h-12 sm:h-20 flex items-center justify-center text-[clamp(18px,6vw,30px)] sm:text-[48px] font-bold text-indigo-900 shadow-inner relative">

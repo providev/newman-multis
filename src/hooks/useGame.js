@@ -20,11 +20,14 @@ export function useGame(config) {
     timeLeft: countdownSecs ?? null,
     feedbackType: null,
     feedbackAnswer: null,
+    answers: [],
   })
 
   const timerRef = useRef(null)
   const feedbackRef = useRef(null)
   const prevFeedbackRef = useRef(null)
+  const pendingInputRef = useRef(null)
+  const [gameKey, setGameKey] = useState(0)
 
   // Register error facts when an answer is marked incorrect
   useEffect(() => {
@@ -34,6 +37,8 @@ export function useGame(config) {
     }
     prevFeedbackRef.current = state.feedbackType
   }, [state.feedbackType, state.questions, state.currentIndex])
+
+  const setPendingInput = (val) => { pendingInputRef.current = val }
 
   const clearAllTimers = useCallback(() => {
     if (timerRef.current) clearInterval(timerRef.current)
@@ -58,12 +63,19 @@ export function useGame(config) {
       timeLeft: cs ?? null,
       feedbackType: null,
       feedbackAnswer: null,
+      answers: [],
     })
+    setGameKey(k => k + 1)
   }, [selectedTables, numQuestions, countdownSecs, clearAllTimers])
 
   const finish = useCallback(() => {
     clearAllTimers()
     setState(prev => ({ ...prev, phase: 'finished', feedbackType: null, feedbackAnswer: null }))
+  }, [clearAllTimers])
+
+  const stopGame = useCallback(() => {
+    clearAllTimers()
+    setState(prev => ({ ...prev, phase: 'idle' }))
   }, [clearAllTimers])
 
   const handleAnswer = useCallback((answer) => {
@@ -73,6 +85,7 @@ export function useGame(config) {
       if (!q) return prev
       const isCorrect = answer === q.answer
       const newScore = isCorrect ? prev.score + 1 : prev.score
+      const newAnswerRecord = { question: q, userAnswer: answer, isCorrect }
       const delay = isCorrect ? 1000 : 2500
       const totalQ = prev.questions.length
 
@@ -101,6 +114,7 @@ export function useGame(config) {
         feedbackType: isCorrect ? 'correct' : 'incorrect',
         feedbackAnswer: q.answer,
         score: newScore,
+        answers: [...prev.answers, newAnswerRecord],
       }
     })
   }, [countdownSecs])
@@ -120,6 +134,28 @@ export function useGame(config) {
             const totalQ = prev.questions.length
             if (timerRef.current) clearInterval(timerRef.current)
 
+            const typedAnswer = pendingInputRef.current
+            pendingInputRef.current = null
+
+            let userAnswer = null
+            let isCorrect = false
+            let feedbackType = 'incorrect'
+            let delay = 1500
+            let newScore = prev.score
+
+            if (typedAnswer !== null && typedAnswer !== '') {
+              const parsed = parseInt(typedAnswer, 10)
+              if (!isNaN(parsed)) {
+                userAnswer = parsed
+                if (parsed === q.answer) {
+                  isCorrect = true
+                  feedbackType = 'correct'
+                  delay = 1000
+                  newScore = prev.score + 1
+                }
+              }
+            }
+
             feedbackRef.current = setTimeout(() => {
               setState(p => {
                 const n = p.currentIndex + 1
@@ -135,15 +171,17 @@ export function useGame(config) {
                   timeLeft: countdownSecs ?? null,
                 }
               })
-            }, 1500)
+            }, delay)
 
             return {
               ...prev,
               phase: 'feedback',
-              feedbackType: 'incorrect',
+              feedbackType,
               feedbackAnswer: q?.answer ?? -1,
               timeLeft: 0,
               totalTime: newTotalTime,
+              score: newScore,
+              answers: [...prev.answers, { question: q, userAnswer, isCorrect }],
             }
           }
           return { ...prev, timeLeft: t, totalTime: newTotalTime }
@@ -154,7 +192,7 @@ export function useGame(config) {
     }, 1000)
 
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
-  }, [state.phase, countdownSecs, timeLimit, clearAllTimers])
+  }, [state.phase, countdownSecs, timeLimit, clearAllTimers, gameKey])
 
   useEffect(() => {
     return () => clearAllTimers()
@@ -166,5 +204,7 @@ export function useGame(config) {
     handleAnswer,
     advance: finish,
     finish,
+    stopGame,
+    setPendingInput,
   }
 }
