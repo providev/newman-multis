@@ -1,16 +1,8 @@
 export default function AnswerReviewModal({ questions, answers, onClose }) {
-  const answerMap = {}
-  for (const a of answers) {
-    const q = a.question
-    const key = `${q.table}x${q.multiplier}`
-    if (!answerMap[key]) answerMap[key] = a
-  }
-
-  const items = questions.map(q => {
-    const key = `${q.table}x${q.multiplier}`
-    const record = answerMap[key] || null
-    return { question: q, record }
-  })
+  const items = questions.map((q, i) => ({
+    question: q,
+    record: answers?.[i] ?? null,
+  }))
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 sm:p-8" onClick={onClose}>

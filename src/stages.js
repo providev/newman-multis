@@ -71,10 +71,10 @@ export const stages = [
     icon: '🏃',
     gameMode: 'input',
     numQuestions: 20,
-    requiredCorrect: 18,
-    timeConstraint: { type: 'perQuestion', seconds: 5 },
+    requiredCorrect: 20,
+    timeConstraint: { type: 'perQuestion', seconds: 10 },
     consecutiveWins: 1,
-    description: '18 de 20 · Teclado · 5s',
+    description: '20 de 20 · Teclado · 10s',
   },
   {
     id: '8',
@@ -84,8 +84,8 @@ export const stages = [
     numQuestions: 20,
     requiredCorrect: 20,
     timeConstraint: { type: 'perQuestion', seconds: 5 },
-    consecutiveWins: 2,
-    description: '20/20 · 2 veces seguidas · 5s',
+    consecutiveWins: 1,
+    description: '20 de 20 · Teclado · 5s',
   },
 ]
 

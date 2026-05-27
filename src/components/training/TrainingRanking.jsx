@@ -40,6 +40,7 @@ export default function TrainingRanking({ onBack }) {
                 <div className="min-w-0">
                   <p className="font-bold text-sm sm:text-xl text-indigo-900 truncate">{Math.round(r.percentage)}% <span className="text-xs sm:text-sm font-normal text-slate-500">({r.score}/{r.total})</span></p>
                   <p className="text-[10px] sm:text-xs text-slate-500 font-medium truncate">
+                    {r.name && <span className="text-indigo-600 font-semibold">{r.name} · </span>}
                     {r.timeMode === 'stopwatch' ? `⏱️ ${r.time}s` : `⏳ ${r.timeMode}`} · {r.date}
                   </p>
                   <p className="text-[10px] sm:text-xs text-indigo-500 font-bold truncate">Tablas: {r.tables}</p>

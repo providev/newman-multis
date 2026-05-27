@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useGame } from '../../hooks/useGame'
-import { getRankings, saveRankings, getSelectedTables, saveSelectedTables, getErrorFacts } from '../../utils/storage'
+import { getRankings, saveRankings, getSelectedTables, saveSelectedTables, getErrorFacts, getUsername } from '../../utils/storage'
 import TrainingSetup from './TrainingSetup'
 import TrainingPlaying from './TrainingPlaying'
 import TrainingResult from './TrainingResult'
@@ -46,9 +46,11 @@ export default function TrainingPage({ onBack }) {
   const handleFinish = () => {
     const rankings = getRankings()
     const percentage = (state.score / config.numQuestions) * 100
+    const username = getUsername()
     rankings.push({
       id: Date.now(),
       date: new Date().toLocaleDateString(),
+      name: username || undefined,
       score: state.score,
       total: config.numQuestions,
       percentage,
