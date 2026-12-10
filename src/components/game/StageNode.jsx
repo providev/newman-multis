@@ -1,45 +1,117 @@
-const COLORS = {
-  completed: { fill: '#22c55e', stroke: '#4ade80', text: '#fff', ring: 'rgba(34,197,94,0.4)' },
-  current: { fill: '#6366f1', stroke: '#a5b4fc', text: '#fff', ring: 'rgba(99,102,241,0.5)' },
-  available: { fill: '#4f46e5', stroke: '#818cf8', text: '#fff', ring: 'rgba(79,70,229,0.3)' },
-  locked: { fill: '#334155', stroke: '#475569', text: '#64748b', ring: 'transparent' },
-}
+export default function StageNode({
+  stage,
+  num,
+  stars = 0,
+  status,
+  isCurrent,
+  isUnlocked,
+  onClick,
+  onLockedClick,
+  nodeRef,
+}) {
+  const theme = stage.theme || {
+    from: '#4f46e5',
+    to: '#6366f1',
+    accent: '#818cf8',
+    dark: '#312e81',
+  }
 
-export default function StageNode({ cx, cy, num, icon, status, isCurrent, isUnlocked, onClick, onLockedClick }) {
-  const c = COLORS[status]
-  const r = 18
+  const isCompleted = status === 'completed'
+  const isLocked = status === 'locked'
+
+  const circleStyle = isLocked
+    ? {
+        background: 'linear-gradient(145deg, #475569, #334155)',
+        borderColor: '#64748b',
+        boxShadow: '0 6px 0 #1e293b, 0 10px 20px rgba(0,0,0,0.35)',
+      }
+    : isCompleted
+      ? {
+          background: `linear-gradient(145deg, #22c55e, #15803d)`,
+          borderColor: '#fde047',
+          boxShadow: '0 6px 0 #14532d, 0 12px 24px rgba(34,197,94,0.38)',
+        }
+      : {
+          background: `linear-gradient(145deg, ${theme.to}, ${theme.from})`,
+          borderColor: isCurrent ? '#fde047' : theme.accent,
+          boxShadow: isCurrent
+            ? `0 7px 0 ${theme.dark}, 0 0 28px ${theme.accent}`
+            : `0 6px 0 ${theme.dark}, 0 10px 22px rgba(0,0,0,0.35)`,
+        }
 
   return (
-    <g
-      onClick={isUnlocked ? onClick : onLockedClick}
-      className={isUnlocked ? 'cursor-pointer' : 'cursor-default'}
-      style={{ transition: 'transform 0.15s' }}
-    >
-      {/* Ping glow for current stage — SVG native animation */}
+    <div ref={nodeRef} className="relative flex flex-col items-center select-none">
+      {/* Pulsing halo behind current stage */}
       {isCurrent && (
-        <circle cx={cx} cy={cy} r={r + 12} fill="none" stroke={c.ring} strokeWidth="3" opacity="0.6">
-          <animate attributeName="r" values={`${r + 8};${r + 18};${r + 8}`} dur="2s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite" />
-        </circle>
+        <span
+          className="absolute -top-2 w-20 h-20 sm:w-24 sm:h-24 rounded-full animate-ping pointer-events-none opacity-45"
+          style={{ backgroundColor: theme.accent }}
+        />
       )}
 
-      {/* Outer ring */}
-      <circle cx={cx} cy={cy} r={r + 4} fill="none" stroke={c.stroke} strokeWidth="1.5" opacity={isCurrent ? 0.8 : 0.4} />
+      {/* Chunky 3D Medallion */}
+      <button
+        type="button"
+        onClick={isUnlocked ? onClick : onLockedClick}
+        aria-label={`Reto ${num}: ${stage.name}`}
+        style={circleStyle}
+        className={`relative z-10 w-16 h-16 sm:w-20 sm:h-20 rounded-full border-[3.5px] flex flex-col items-center justify-center transition-transform active:translate-y-1 focus:outline-none ${
+          isLocked ? 'opacity-80 cursor-pointer' : 'hover:scale-105 cursor-pointer'
+        }`}
+      >
+        {/* Gloss highlight */}
+        <span className="absolute top-1.5 left-3 right-3 h-3 rounded-full bg-white/30 pointer-events-none" />
 
-      {/* Main circle */}
-      <circle cx={cx} cy={cy} r={r} fill={c.fill} stroke={c.stroke} strokeWidth="2.5" />
+        {/* Stage number badge */}
+        <span
+          className={`absolute -top-2 -left-1.5 w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[11px] sm:text-xs font-black flex items-center justify-center border-2 shadow ${
+            isLocked
+              ? 'bg-slate-700 border-slate-500 text-slate-300'
+              : isCompleted
+                ? 'bg-amber-400 border-white text-slate-900'
+                : 'bg-white border-indigo-200 text-slate-900'
+          }`}
+        >
+          {isCompleted ? '✓' : num}
+        </span>
 
-      {/* Inner content */}
-      {status === 'completed' ? (
-        <text x={cx} y={cy + 5} textAnchor="middle" fill={c.text} fontSize="16" fontWeight="bold">✓</text>
-      ) : status === 'locked' ? (
-        <text x={cx} y={cy + 5} textAnchor="middle" fill={c.text} fontSize="14">🔒</text>
-      ) : (
-        <>
-          <text x={cx} y={cy - 3} textAnchor="middle" fill={c.text} fontSize="13" fontWeight="bold" fontFamily="system-ui">{num}</text>
-          <text x={cx} y={cy + 10} textAnchor="middle" fill={c.text} fontSize="8">{icon}</text>
-        </>
+        {isLocked ? (
+          <span className="text-xl sm:text-2xl opacity-85">🔒</span>
+        ) : (
+          <span className="text-2xl sm:text-3xl drop-shadow-sm leading-none">{stage.icon}</span>
+        )}
+      </button>
+
+      {/* 3-Star Slots */}
+      {!isLocked && (
+        <div className="relative z-10 flex items-center gap-0.5 mt-1 bg-slate-950/65 backdrop-blur-sm px-2 py-0.5 rounded-full border border-white/15">
+          {[1, 2, 3].map(n => (
+            <span
+              key={n}
+              className={`text-xs sm:text-sm leading-none ${
+                n <= stars ? 'text-amber-300 drop-shadow' : 'text-white/25'
+              }`}
+            >
+              ★
+            </span>
+          ))}
+        </div>
       )}
-    </g>
+
+      {/* Stage Name Pill */}
+      <button
+        type="button"
+        onClick={isUnlocked ? onClick : onLockedClick}
+        className={`relative z-10 mt-1 px-2.5 py-0.5 rounded-xl text-[11px] sm:text-xs font-extrabold tracking-tight whitespace-nowrap shadow-md border transition-colors ${
+          isLocked
+            ? 'bg-slate-900/75 text-slate-400 border-slate-700/70'
+            : isCurrent
+              ? 'bg-amber-400 text-slate-900 border-amber-200 shadow-amber-500/30'
+              : 'bg-slate-950/80 text-white border-white/20 hover:bg-slate-900'
+        }`}
+      >
+        {stage.name}
+      </button>
+    </div>
   )
 }

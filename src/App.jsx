@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { getUsername, setUsername, clearUsername, getSelectedCharacter, saveSelectedCharacter } from './utils/storage'
+import { FocusModeProvider } from './context/FocusModeContext'
 import Landing from './components/landing/Landing'
 import TrainingPage from './components/training/TrainingPage'
 import GamePage from './components/game/GamePage'
@@ -26,25 +27,27 @@ export default function App() {
   }
 
   return (
-    <div className="h-[100dvh] w-full max-w-sm sm:max-w-lg md:max-w-2xl lg:max-w-4xl mx-auto relative overflow-hidden shadow-2xl bg-slate-50">
-      {screen === 'landing' && (
-        <Landing
-          username={username}
-          character={character}
-          onUsernameChange={handleUsernameChange}
-          onCharacterChange={handleCharacterChange}
-          onSelectMode={(mode) => setScreen(mode)}
-        />
-      )}
-      {screen === 'training' && (
-        <TrainingPage onBack={() => setScreen('landing')} />
-      )}
-      {screen === 'repaso' && (
-        <RepasoPage onBack={() => setScreen('landing')} />
-      )}
-      {screen === 'game' && (
-        <GamePage onBack={() => setScreen('landing')} character={character} />
-      )}
-    </div>
+    <FocusModeProvider>
+      <div className="h-[100dvh] w-full relative overflow-hidden">
+        {screen === 'landing' && (
+          <Landing
+            username={username}
+            character={character}
+            onUsernameChange={handleUsernameChange}
+            onCharacterChange={handleCharacterChange}
+            onSelectMode={(mode) => setScreen(mode)}
+          />
+        )}
+        {screen === 'training' && (
+          <TrainingPage onBack={() => setScreen('landing')} character={character} />
+        )}
+        {screen === 'repaso' && (
+          <RepasoPage onBack={() => setScreen('landing')} />
+        )}
+        {screen === 'game' && (
+          <GamePage onBack={() => setScreen('landing')} character={character} />
+        )}
+      </div>
+    </FocusModeProvider>
   )
 }

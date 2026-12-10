@@ -6,7 +6,7 @@ import TrainingPlaying from './TrainingPlaying'
 import TrainingResult from './TrainingResult'
 import TrainingRanking from './TrainingRanking'
 
-export default function TrainingPage({ onBack }) {
+export default function TrainingPage({ onBack, character }) {
   const [config, setConfig] = useState(() => ({
     selectedTables: getSelectedTables(),
     gameMode: 'test',
@@ -56,7 +56,9 @@ export default function TrainingPage({ onBack }) {
       percentage,
       timeMode: config.timeMode,
       time: state.totalTime,
-      tables: [...config.selectedTables].sort((a, b) => a - b).join(', '),
+      tables: config.reviewErrors
+        ? 'Errores'
+        : [...config.selectedTables].sort((a, b) => a - b).join(', '),
     })
     rankings.sort((a, b) => {
       if (b.percentage !== a.percentage) return b.percentage - a.percentage
@@ -67,18 +69,22 @@ export default function TrainingPage({ onBack }) {
     setScreen('result')
   }
 
-  const questions = state.questions
-  const answers = state.answers
-
   return (
-    <div className="h-full bg-slate-50 flex flex-col">
+    <div className="h-full w-full flex flex-col">
       {screen === 'setup' && (
-        <TrainingSetup config={config} setConfig={setConfig} onStart={handleStart} onRanking={() => setScreen('ranking')} onBack={onBack} />
+        <TrainingSetup
+          config={config}
+          setConfig={setConfig}
+          onStart={handleStart}
+          onRanking={() => setScreen('ranking')}
+          onBack={onBack}
+        />
       )}
       {screen === 'playing' && (
         <TrainingPlaying
           state={state}
           config={config}
+          character={character}
           handleAnswer={handleAnswer}
           setPendingInput={setPendingInput}
           onFinish={handleFinish}
@@ -89,10 +95,12 @@ export default function TrainingPage({ onBack }) {
         <TrainingResult
           config={config}
           score={state.score}
+          maxStreak={state.maxStreak}
           totalTime={state.totalTime}
-          questions={questions}
-          answers={answers}
-          onMenu={() => { setScreen('setup') }}
+          questions={state.questions}
+          answers={state.answers}
+          onMenu={() => setScreen('setup')}
+          onRetry={handleStart}
           onRanking={() => setScreen('ranking')}
         />
       )}

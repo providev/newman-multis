@@ -1,8 +1,11 @@
 import { useMemo } from 'react'
+import { useFocusMode } from '../../context/FocusModeContext'
 
 const COLORS = ['#ff0', '#f0f', '#0ff', '#f44', '#4f4', '#ff8800', '#fff']
 
 export default function Fireworks() {
+  const { isSerious } = useFocusMode()
+
   const bursts = useMemo(() => {
     const result = []
     for (let b = 0; b < 8; b++) {
@@ -24,6 +27,8 @@ export default function Fireworks() {
     return result
   }, [])
 
+  if (isSerious) return null
+
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden">
       <style>{`
@@ -34,7 +39,9 @@ export default function Fireworks() {
       `}</style>
       {bursts.map((burst, bi) =>
         burst.particles.map((p, pi) => (
-          <div key={`${bi}-${pi}`} className="absolute rounded-full"
+          <div
+            key={`${bi}-${pi}`}
+            className="absolute rounded-full"
             style={{
               left: `${burst.cx}%`,
               top: `${burst.cy}%`,

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { getStageById } from '../../stages'
+import { getStageById, stages } from '../../stages'
 import { useGame } from '../../hooks/useGame'
 import { useStageProgress } from '../../hooks/useStageProgress'
 import { getSelectedTables, saveSelectedTables } from '../../utils/storage'
@@ -10,7 +10,17 @@ import GameResult from './GameResult'
 import ChampionScreen from './ChampionScreen'
 
 export default function GamePage({ onBack, character }) {
-  const { progress, completeAttempt, isStageUnlocked, currentStageId, allCompleted, resetProgress } = useStageProgress()
+  const {
+    progress,
+    getStageState,
+    completeAttempt,
+    isStageUnlocked,
+    currentStageId,
+    allCompleted,
+    totalStars,
+    maxStars,
+    resetProgress,
+  } = useStageProgress()
   const [screen, setScreen] = useState('map')
   const [activeStageId, setActiveStageId] = useState(null)
   const [selectedTables, setSelectedTables] = useState(() => getSelectedTables())
@@ -20,6 +30,9 @@ export default function GamePage({ onBack, character }) {
   const [consecutiveWins, setConsecutiveWins] = useState(0)
 
   const stage = activeStageId ? getStageById(activeStageId) : null
+  const stageIdx = activeStageId ? stages.findIndex(s => s.id === activeStageId) : -1
+  const nextStage = stageIdx >= 0 && stageIdx + 1 < stages.length ? stages[stageIdx + 1] : null
+
   const gameConfig = stage ? {
     gameMode: stage.gameMode,
     numQuestions: stage.numQuestions,
@@ -52,11 +65,11 @@ export default function GamePage({ onBack, character }) {
       const newConsecutive = consecutiveWins + 1
       setConsecutiveWins(newConsecutive)
       const actuallyWon = newConsecutive >= (s.consecutiveWins || 1)
-      completeAttempt(activeStageId, actuallyWon)
+      completeAttempt(activeStageId, actuallyWon, result.score, result.stars)
       setLastResult({ ...result, consecutiveWins: newConsecutive })
     } else {
       setConsecutiveWins(0)
-      completeAttempt(activeStageId, false)
+      completeAttempt(activeStageId, false, result.score, 0)
       setLastResult(result)
     }
 
@@ -68,12 +81,25 @@ export default function GamePage({ onBack, character }) {
     setScreen('setup')
   }
 
+  const handleNextStage = () => {
+    stopGame()
+    setLastResult(null)
+    setConsecutiveWins(0)
+    if (nextStage) {
+      setActiveStageId(nextStage.id)
+      setScreen('setup')
+    } else {
+      setActiveStageId(null)
+      setScreen('champion')
+    }
+  }
+
   const handleContinue = () => {
     stopGame()
     setLastResult(null)
     setActiveStageId(null)
     setConsecutiveWins(0)
-    if (allCompleted) {
+    if (allCompleted && lastResult?.won && stage?.id === '8') {
       setScreen('champion')
     } else {
       setScreen('map')
@@ -81,13 +107,15 @@ export default function GamePage({ onBack, character }) {
   }
 
   return (
-    <div className="h-full">
+    <div className="h-full w-full">
       {screen === 'map' && (
         <StagePath
           progress={progress}
           isStageUnlocked={isStageUnlocked}
           currentStageId={currentStageId}
           allCompleted={allCompleted}
+          totalStars={totalStars}
+          maxStars={maxStars}
           onSelectStage={handleSelectStage}
           onBack={onBack}
           onReset={resetProgress}
@@ -97,6 +125,7 @@ export default function GamePage({ onBack, character }) {
       {screen === 'setup' && activeStageId && (
         <GameSetup
           stageId={activeStageId}
+          stageState={getStageState(activeStageId)}
           selectedTables={selectedTables}
           onTableChange={setSelectedTables}
           onStart={handleStart}
@@ -106,6 +135,7 @@ export default function GamePage({ onBack, character }) {
       {screen === 'playing' && activeStageId && selectedTables.length > 0 && (
         <GamePlaying
           stageId={activeStageId}
+          character={character}
           gameState={gameState}
           handleAnswer={handleAnswer}
           setPendingInput={setPendingInput}
@@ -116,14 +146,21 @@ export default function GamePage({ onBack, character }) {
       {screen === 'result' && activeStageId && lastResult && (
         <GameResult
           stage={getStageById(activeStageId)}
+          nextStage={nextStage}
           result={lastResult}
           onRetry={handleRetry}
+          onNextStage={handleNextStage}
           onContinue={handleContinue}
           character={character}
         />
       )}
       {screen === 'champion' && (
-        <ChampionScreen character={character} onFinish={() => setScreen('map')} />
+        <ChampionScreen
+          character={character}
+          totalStars={totalStars}
+          maxStars={maxStars}
+          onFinish={() => setScreen('map')}
+        />
       )}
     </div>
   )

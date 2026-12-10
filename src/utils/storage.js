@@ -89,3 +89,22 @@ export function addErrorFact(table, multiplier) {
   }
   saveErrorFacts(filtered)
 }
+
+const FOCUS_MODE_KEY = 'funmultis_focus_mode'
+
+export function getFocusMode() {
+  try {
+    const val = localStorage.getItem(FOCUS_MODE_KEY)
+    return val === 'serious' ? 'serious' : 'fun'
+  } catch {
+    return 'fun'
+  }
+}
+
+export function saveFocusMode(mode) {
+  try {
+    localStorage.setItem(FOCUS_MODE_KEY, mode === 'serious' ? 'serious' : 'fun')
+  } catch {
+    // ignore storage errors
+  }
+}
